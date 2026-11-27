@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>TalentX — Mobile App</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --phone-bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --secondary: #334155;
+      --border: rgba(148, 163, 184, 0.22);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Mobile-first container: full width on phone, clean centered mobile frame on desktop */
+    .mobile-frame {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--phone-bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 78px;
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    /* Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .player-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-chip.active {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    /* Main Scroll Area */
+    .screen {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      width: 100%;
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* Quick Login / Player Card */
+    .welcome-title {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+    }
+
+    .welcome-desc {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .stack-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-box {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .input-box:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-pill small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-top: 2px;
+    }
+
+    /* Challenge Card */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .question {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .option-card.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .option-card.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .quiz-actions {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    /* Leaderboard List */
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Profile Rows */
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-row {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-row span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* Fixed Bottom Tab Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px env(safe-area-inset-bottom, 6px);
+    }
+
+    .tab-btn {
+      min-height: 50px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .tab-btn span {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .tab-btn small {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-frame">
+    <!-- Top Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">TX</div>
+        <div class="brand-text">
+          <span class="brand-title">TalentX</span>
+          <span class="brand-sub">Mobile Edition</span>
+        </div>
+      </div>
+      <div id="playerChip" class="player-chip">Guest</div>
+    </header>
+
+    <main class="screen">
+      <!-- Tab 1: Arena -->
+      <section id="view-arena" class="tab-view active">
+        <div class="card">
+          <h1 class="welcome-title">TalentX Arena</h1>
+          <p class="welcome-desc">Apna naam daalo aur khelna shuru karo.</p>
+          <form id="playerForm" class="stack-form">
+            <input id="nameInput" class="input-box" type="text" placeholder="Enter your name" maxlength="25" required />
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Save Name</button>
+              <button type="button" id="quickBtn" class="btn btn-secondary">Quick Play</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <small>Score</small>
+            <strong id="scoreVal">0</strong>
+          </div>
+          <div class="stat-pill">
+            <small>Streak</small>
+            <strong id="streakVal">0</strong>
+          </div>
+          <div class="stat-pill">
+            <small>Round</small>
+            <strong id="roundVal">1/5</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="quiz-top">
+            <span id="catTag" class="tag">Logic Sprint</span>
+            <span id="whoPlaying" style="font-size:0.8rem;color:var(--muted);">Player: Guest</span>
+          </div>
+          <h2 id="qText" class="question">Loading...</h2>
+          <div id="optList" class="options-stack"></div>
+          <div id="fbMsg" class="feedback" role="status"></div>
+          <div class="quiz-actions">
+            <button id="nextBtn" class="btn btn-primary" type="button" disabled>Next</button>
+            <button id="resetBtn" class="btn btn-ghost" type="button">Restart</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Ranks -->
+      <section id="view-ranks" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">Top Players</h2>
+          <div id="rankList" class="rank-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Profile -->
+      <section id="view-profile" class="tab-view">
+        <div class="card">
+          <h2 class="section-title">Player Profile</h2>
+          <div class="info-list">
+            <div class="info-row">
+              <span>Player Name</span>
+              <strong id="profName">Guest</strong>
+            </div>
+            <div class="info-row">
+              <span>Best Score</span>
+              <strong id="profBest">0</strong>
+            </div>
+            <div class="info-row">
+              <span>Current Score</span>
+              <strong id="profCurr">0</strong>
+            </div>
+            <div class="info-row">
+              <span>Layout Mode</span>
+              <strong>Mobile App</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-bar" aria-label="Bottom Navigation">
+      <button class="tab-btn active" data-view="arena" type="button">
+        <span>&#9889;</span>
+        <small>Arena</small>
+      </button>
+      <button class="tab-btn" data-view="ranks" type="button">
+        <span>&#127942;</span>
+        <small>Ranks</small>
+      </button>
+      <button class="tab-btn" data-view="profile" type="button">
+        <span>&#128100;</span>
+        <small>Profile</small>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (() => {
+      const KEY = "talentx_mobile_single_v1";
+
+      const QUESTIONS = [
+        {
+          cat: "Logic Sprint",
+          q: "If 3x + 5 = 20, what is the value of x?",
+          opts: ["3", "5", "7", "15"],
+          ans: 1
+        },
+        {
+          cat: "Pattern Check",
+          q: "Which number comes next: 2, 6, 12, 20, ?",
+          opts: ["24", "28", "30", "32"],
+          ans: 2
+        },
+        {
+          cat: "Mental Math",
+          q: "What is 15% of 200?",
+          opts: ["20", "25", "30", "35"],
+          ans: 2
+        },
+        {
+          cat: "Speed Reasoning",
+          q: "A train covers 120 km in 2 hours. What is its speed?",
+          opts: ["40 km/h", "50 km/h", "60 km/h", "80 km/h"],
+          ans: 2
+        },
+        {
+          cat: "Number Sense",
+          q: "Which fraction equals 0.75?",
+          opts: ["1/4", "1/2", "3/4", "4/5"],
+          ans: 2
+        }
+      ];
+
+      const baseState = {
+        name: "Guest",
+        score: 0,
+        best: 0,
+        streak: 0,
+        idx: 0,
+        answered: false,
+        board: [
+          { name: "Aarav", score: 40 },
+          { name: "Riya", score: 30 },
+          { name: "Kabir", score: 20 }
+        ]
+      };
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return JSON.parse(JSON.stringify(baseState));
+          const p = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(baseState)),
+            ...p,
+            board: Array.isArray(p.board) ? p.board : baseState.board
+          };
+        } catch {
+          return JSON.parse(JSON.stringify(baseState));
+        }
+      }
+
+      let state = load();
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const views = document.querySelectorAll(".tab-view");
+      const playerForm = document.getElementById("playerForm");
+      const nameInput = document.getElementById("nameInput");
+      const quickBtn = document.getElementById("quickBtn");
+      const playerChip = document.getElementById("playerChip");
+      const whoPlaying = document.getElementById("whoPlaying");
+
+      const scoreVal = document.getElementById("scoreVal");
+      const streakVal = document.getElementById("streakVal");
+      const roundVal = document.getElementById("roundVal");
+      const catTag = document.getElementById("catTag");
+      const qText = document.getElementById("qText");
+      const optList = document.getElementById("optList");
+      const fbMsg = document.getElementById("fbMsg");
+      const nextBtn = document.getElementById("nextBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      const rankList = document.getElementById("rankList");
+      const profName = document.getElementById("profName");
+      const profBest = document.getElementById("profBest");
+      const profCurr = document.getElementById("profCurr");
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.view;
+          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          views.forEach((v) => v.classList.toggle("active", v.id === "view-" + target));
+          updateUI();
+        });
+      });
+
+      function updateBoard(name, score) {
+        const clean = (name || "Guest").trim() || "Guest";
+        const found = state.board.find((x) => x.name.toLowerCase() === clean.toLowerCase());
+        if (found) {
+          if (score > found.score) found.score = score;
+        } else {
+          state.board.push({ name: clean, score });
+        }
+        state.board.sort((a, b) => b.score - a.score);
+        state.board = state.board.slice(0, 10);
+      }
+
+      function setName(rawName) {
+        const clean = (rawName || "Guest").trim() || "Guest";
+        state.name = clean;
+        updateBoard(clean, state.score);
+        save();
+        updateUI();
+      }
+
+      playerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setName(nameInput.value);
+        fbMsg.textContent = "Welcome, " + state.name + "!";
+        fbMsg.style.color = "#86efac";
+      });
+
+      quickBtn.addEventListener("click", () => {
+        const names = ["Player 1", "Aarav", "Meera", "Rohan"];
+        const chosen = state.name !== "Guest" ? state.name : names[Math.floor(Math.random() * names.length)];
+        setName(chosen);
+        nameInput.value = state.name;
+        fbMsg.textContent = "Quick Play: " + state.name;
+        fbMsg.style.color = "#86efac";
+      });
+
+      function renderQuestion() {
+        const item = QUESTIONS[state.idx % QUESTIONS.length];
+        catTag.textContent = item.cat;
+        qText.textContent = item.q;
+        optList.innerHTML = "";
+        fbMsg.textContent = "";
+        nextBtn.disabled = true;
+        state.answered = false;
+
+        item.opts.forEach((label, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-card";
+          btn.textContent = label;
+          btn.addEventListener("click", () => pickOption(i, btn, item.ans));
+          optList.appendChild(btn);
+        });
+      }
+
+      function pickOption(i, btn, ans) {
+        if (state.answered) return;
+        state.answered = true;
+        const buttons = optList.querySelectorAll(".option-card");
+        buttons.forEach((b) => (b.disabled = true));
+
+        if (i === ans) {
+          btn.classList.add("correct");
+          state.streak += 1;
+          const pts = 10 + Math.min(state.streak - 1, 4) * 5;
+          state.score += pts;
+          if (state.score > state.best) state.best = state.score;
+          fbMsg.textContent = "Sahi jawab! +" + pts + " pts";
+          fbMsg.style.color = "#86efac";
+        } else {
+          btn.classList.add("wrong");
+          if (buttons[ans]) buttons[ans].classList.add("correct");
+          state.streak = 0;
+          fbMsg.textContent = "Galat — Sahi: " + (buttons[ans] ? buttons[ans].textContent : "");
+          fbMsg.style.color = "#fca5a5";
+        }
+
+        updateBoard(state.name, state.score);
+        nextBtn.disabled = false;
+        save();
+        updateUI();
+      }
+
+      nextBtn.addEventListener("click", () => {
+        state.idx = (state.idx + 1) % QUESTIONS.length;
+        save();
+        renderQuestion();
+        updateUI();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        state.score = 0;
+        state.streak = 0;
+        state.idx = 0;
+        save();
+        renderQuestion();
+        updateUI();
+      });
+
+      function updateUI() {
+        scoreVal.textContent = String(state.score);
+        streakVal.textContent = String(state.streak);
+        roundVal.textContent = ((state.idx % QUESTIONS.length) + 1) + "/" + QUESTIONS.length;
+
+        const signed = state.name !== "Guest";
+        playerChip.textContent = state.name;
+        playerChip.classList.toggle("active", signed);
+        whoPlaying.textContent = "Player: " + state.name;
+
+        profName.textContent = state.name;
+        profBest.textContent = String(state.best);
+        profCurr.textContent = String(state.score);
+
+        rankList.innerHTML = "";
+        state.board.forEach((row, idx) => {
+          const div = document.createElement("div");
+          div.className = "rank-row";
+          div.innerHTML =
+            '<div class="rank-left">' +
+            '<span class="rank-num">' + (idx + 1) + '</span>' +
+            '<strong>' + row.name.replace(/[<>&"]/g, "") + '</strong>' +
+            '</div>' +
+            '<strong>' + row.score + ' pts</strong>';
+          rankList.appendChild(div);
+        });
+      }
+
+      if (state.name !== "Guest") {
+        nameInput.value = state.name;
+      }
+
+      renderQuestion();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
